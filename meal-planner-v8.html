@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meal Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#FFF5F0;--bg2:#FFE8DC;--surface:#FFFFFF;--dark:#2D1B4E;
+  --dark2:#4A3366;--mid:#8B7DA0;--light:#E8D4F0;--text:#2D1B4E;
+  --muted:#9088A0;--accent:#FF6B35;--accent-light:#FF8F66;--accent2:#7C4DFF;
+  --milk-bg:#E3F2FD;--milk-bd:#42A5F5;--milk-tx:#1565C0;
+  --fruit-bg:#FFF3E0;--fruit-bd:#FF9800;--fruit-tx:#E65100;
+  --vega-bg:#E8F5E9;--vega-bd:#66BB6A;--vega-tx:#2E7D32;
+  --vegb-bg:#E0F7FA;--vegb-bd:#26C6DA;--vegb-tx:#00838F;
+  --carb-bg:#FFFDE7;--carb-bd:#FFCA28;--carb-tx:#F57F17;
+  --prot-bg:#FCE4EC;--prot-bd:#EC407A;--prot-tx:#AD1457;
+  --fat-bg:#F3E5F5;--fat-bd:#AB47BC;--fat-tx:#7B1FA2;
+  --success:#4CAF50;--warning:#FF9800;--danger:#E53935;
+  --gradient1:linear-gradient(135deg,#FF6B35 0%,#FF8F66 50%,#FFB088 100%);
+  --gradient2:linear-gradient(135deg,#7C4DFF 0%,#B388FF 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);min-height:100vh;color:var(--text);-webkit-font-smoothing:antialiased}
+
+/* Header */
+.header{background:linear-gradient(135deg,#2D1B4E 0%,#4A3366 40%,#6B4D8A 100%);padding:20px 16px 16px;color:#fff;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-100px;right:-100px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,107,53,0.15) 0%,transparent 70%);pointer-events:none}
+.header::after{content:'';position:absolute;bottom:-50px;left:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(124,77,255,0.1) 0%,transparent 70%);pointer-events:none}
+.header h1{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;letter-spacing:-0.5px;background:var(--gradient1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header .sub{font-size:12px;opacity:0.6;margin-top:2px}
+.header-stats{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.stat-pill{padding:6px 12px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;gap:5px;backdrop-filter:blur(10px)}
+.stat-pill .val{color:#FFB088}
+.legend{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:10px;color:rgba(255,255,255,0.7)}
+
+/* Action Bar */
+.action-bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.action-btn{padding:10px 16px;border-radius:25px;font-size:11px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.25s;display:flex;align-items:center;gap:6px;border:none;text-transform:uppercase;letter-spacing:0.5px}
+.action-btn.primary{background:var(--gradient1);color:#fff;box-shadow:0 4px 15px rgba(255,107,53,0.3)}
+.action-btn.primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,107,53,0.4)}
+.action-btn.secondary{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.25)}
+.action-btn.secondary:hover{background:rgba(255,255,255,0.25)}
+
+/* Daily Trackers Panel */
+.trackers-panel{background:var(--surface);border-bottom:2px solid var(--light);padding:16px;display:none}
+.trackers-panel.open{display:block}
+.trackers-title{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.trackers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tracker-card{background:linear-gradient(135deg,#F8F4FF 0%,#FFF5F8 100%);border-radius:16px;padding:16px;border:2px solid var(--light)}
+.tracker-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.tracker-label{font-size:13px;font-weight:700;color:var(--dark2);display:flex;align-items:center;gap:6px}
+.tracker-count{font-size:12px;color:var(--muted);font-weight:600;background:var(--surface);padding:4px 10px;border-radius:12px}
+.tracker-bar{height:10px;background:#E8E0F0;border-radius:5px;overflow:hidden;margin-bottom:12px}
+.tracker-fill{height:100%;border-radius:5px;transition:width 0.3s ease}
+.tracker-fill.fat{background:var(--gradient2)}
+.tracker-fill.sugar{background:linear-gradient(90deg,#FFB74D,#FF9800)}
+.tracker-fill.over{background:linear-gradient(90deg,var(--danger),#C62828)}
+.tracker-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.tracker-btn{width:40px;height:40px;border-radius:12px;border:2px solid var(--light);background:var(--surface);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center}
+.tracker-btn:hover{border-color:var(--accent);transform:scale(1.08)}
+.tracker-btn.filled{border-color:var(--accent2);background:var(--accent2);color:#fff}
+.tracker-btn.over{border-color:var(--danger);background:var(--danger);color:#fff}
+
+/* Day Tabs */
+.day-tabs{display:flex;overflow-x:auto;background:var(--bg2);border-bottom:2px solid var(--light);padding:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:4px}
+.day-tabs::-webkit-scrollbar{display:none}
+.day-tab{flex:1;min-width:0;padding:12px 8px 10px;border:none;border-radius:12px;background:transparent;color:var(--mid);font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.2s;text-align:center}
+.day-tab.active{background:var(--surface);color:var(--dark);box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.day-tab .ct{display:block;font-size:9px;margin-top:2px;opacity:0.7}
+
+/* Day Content */
+.day-content{padding:16px 16px 100px}
+.day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.day-title{font-size:22px;font-family:'Playfair Display',serif;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:10px}
+.day-title span{font-size:13px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:500;background:var(--bg2);padding:4px 10px;border-radius:10px}
+.day-actions{display:flex;gap:6px;flex-wrap:wrap}
+.day-btn{padding:8px 12px;border-radius:20px;font-size:10px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.2s;border:2px solid var(--light);background:var(--surface);color:var(--dark2);display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:0.3px}
+.day-btn:hover{border-color:var(--accent);background:var(--bg)}
+
+/* Meal Cards */
+.meal-card{background:var(--surface);border-radius:20px;border:2px solid #F0E8F8;margin-bottom:12px;overflow:hidden;transition:all 0.2s}
+.meal-card:hover{border-color:#E0D0F0}
+.meal-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.meal-header:hover{background:rgba(124,77,255,0.03)}
+.meal-left{display:flex;align-items:center;gap:10px}
+.meal-name{font-size:14px;font-weight:700;color:var(--dark2);text-transform:uppercase;letter-spacing:0.5px;display:flex;align-items:center;gap:8px}
+.meal-name .ico{font-size:20px}
+.meal-time{font-size:11px;color:var(--muted);font-weight:500;background:var(--bg);padding:4px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:all 0.2s}
+.meal-time:hover{border-color:var(--accent);background:var(--bg2)}
+.meal-time input{width:60px;border:none;background:transparent;font-size:11px;font-family:'DM Sans',sans-serif;color:var(--dark);text-align:center;outline:none}
+.meal-badge{font-size:11px;padding:4px 10px;border-radius:15px;font-weight:700}
+.meal-body{padding:0 16px 16px;display:none}
+.meal-body.open{display:block}
+.fg-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F8F4FC}
+.fg-row:last-child{border-bottom:none}
+.fg-label{min-width:95px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;flex-shrink:0}
+.fg-label .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.fg-portions{font-size:10px;color:var(--muted);min-width:28px;text-align:center;flex-shrink:0;font-weight:700;background:var(--bg);padding:4px 8px;border-radius:8px}
+.fg-select-wrap{flex:1;position:relative}
+.fg-select{width:100%;padding:10px 35px 10px 12px;border-radius:12px;border:2px solid #E8E0F0;background:var(--surface);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);appearance:none;-webkit-appearance:none;cursor:pointer;outline:none;transition:all 0.2s}
+.fg-select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,107,53,0.1)}
+.fg-select-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);pointer-events:none}
+.fg-custom{flex:1}
+.fg-custom input{width:100%;padding:10px 12px;border-radius:12px;border:2px solid #E8E0F0;background:var(--surface);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:all 0.2s}
+.fg-custom input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,107,53,0.1)}
+.fg-custom input::placeholder{color:#C4B8D8}
+.filled-tags{display:flex;flex-wrap:wrap;gap:5px;padding:0 16px 12px}
+.filled-tag{font-size:10px;padding:4px 10px;border-radius:10px;font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chevron{transition:transform 0.2s;font-size:16px;color:var(--muted)}
+.chevron.open{transform:rotate(180deg)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(45,27,78,0.6);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:24px;max-width:500px;width:100%;max-height:80vh;overflow:hidden;box-shadow:0 25px 80px rgba(45,27,78,0.3)}
+.modal-header{padding:20px 24px;border-bottom:2px solid var(--light);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--dark)}
+.modal-close{width:36px;height:36px;border-radius:12px;border:none;background:var(--bg);cursor:pointer;font-size:20px;color:var(--muted);transition:all 0.2s}
+.modal-close:hover{background:var(--light);color:var(--dark)}
+.modal-body{padding:24px;overflow-y:auto;max-height:calc(80vh - 140px)}
+.modal-footer{padding:16px 24px;border-top:2px solid var(--light);display:flex;gap:12px;justify-content:flex-end}
+.modal-btn{padding:12px 24px;border-radius:20px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.2s;border:none;text-transform:uppercase;letter-spacing:0.5px}
+.modal-btn.primary{background:var(--gradient1);color:#fff}
+.modal-btn.primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,107,53,0.3)}
+.modal-btn.secondary{background:var(--bg);color:var(--dark2)}
+.modal-btn.secondary:hover{background:var(--light)}
+
+/* Copy Modal */
+.copy-option{padding:14px;border:2px solid var(--light);border-radius:14px;margin-bottom:10px;cursor:pointer;transition:all 0.2s}
+.copy-option:hover{border-color:var(--accent);background:var(--bg)}
+.copy-option.selected{border-color:var(--accent);background:rgba(255,107,53,0.08)}
+.copy-option-title{font-weight:700;color:var(--dark);margin-bottom:4px}
+.copy-option-desc{font-size:12px;color:var(--muted)}
+.copy-select{width:100%;padding:12px;border-radius:12px;border:2px solid var(--light);font-family:'DM Sans',sans-serif;font-size:14px;margin-top:12px}
+
+/* Times Editor */
+.times-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.time-row{display:flex;align-items:center;gap:8px;padding:10px;background:var(--bg);border-radius:10px}
+.time-row .meal-ico{font-size:18px}
+.time-row .meal-label{flex:1;font-size:12px;font-weight:600;color:var(--dark2)}
+.time-row input{width:70px;padding:6px 8px;border-radius:8px;border:2px solid var(--light);font-family:'DM Sans',sans-serif;font-size:13px;text-align:center}
+.time-row input:focus{border-color:var(--accent);outline:none}
+
+/* Print Styles */
+@media print {
+  @page{size:A4;margin:15mm}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  body{background:#fff !important;font-size:10pt}
+  .header,.action-bar,.day-tabs,.day-actions,.trackers-panel,.modal-overlay,.day-content,.no-print{display:none !important}
+  .print-view{display:block !important}
+  .print-view *{color:#000 !important}
+}
+
+.print-view{display:none;padding:0;font-family:'DM Sans',sans-serif}
+.print-header{text-align:center;margin-bottom:15px;padding-bottom:10px;border-bottom:3px solid #2D1B4E}
+.print-header h1{font-family:'Playfair Display',serif;font-size:22pt;margin-bottom:3px;color:#2D1B4E}
+.print-header p{font-size:9pt;color:#666}
+.print-table{width:100%;border-collapse:collapse;font-size:8pt;table-layout:fixed}
+.print-table th,.print-table td{border:1px solid #ccc;padding:6px 4px;text-align:left;vertical-align:top}
+.print-table th{background:#2D1B4E;color:#fff;font-weight:700;text-align:center;font-size:9pt}
+.print-table th.day-col{width:13%}
+.print-table .day-cell{background:#F8F4FF;font-weight:700;text-align:center;font-size:9pt;writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);padding:8px 4px}
+.print-table .meal-cell{font-size:7.5pt;line-height:1.3}
+.print-table .meal-time{font-weight:700;color:#FF6B35;display:block;margin-bottom:2px}
+.print-table .meal-items{color:#333}
+.print-trackers{margin-top:12px;padding:8px;background:#f5f5f5;border-radius:6px;font-size:8pt;display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px}
+.print-tracker{text-align:center}
+.print-tracker .label{font-weight:700;color:#2D1B4E}
+
+/* Fat Guide */
+.fat-section{margin-bottom:16px}
+.fat-section-title{font-size:12px;font-weight:700;color:var(--fat-tx);margin-bottom:10px;padding:8px 12px;background:var(--fat-bg);border-radius:10px;border-left:4px solid var(--fat-bd)}
+.fat-list{display:grid;gap:6px}
+.fat-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:13px}
+.fat-item .rating{font-size:16px;flex-shrink:0}
+.fat-item .name{flex:1;font-weight:500;color:var(--dark)}
+.fat-item .portion{font-size:11px;color:var(--muted);font-weight:600;background:var(--surface);padding:4px 8px;border-radius:6px;white-space:nowrap}
+.fat-note{margin-top:16px;padding:12px;background:linear-gradient(135deg,#FFF8E1,#FFECB3);border-radius:12px;font-size:12px;color:#F57F17;line-height:1.5}
+.fat-note strong{color:#E65100}
+
+@media(max-width:420px){
+  .fg-label{min-width:72px;font-size:10px}
+  .fg-row{gap:6px;flex-wrap:wrap}
+  .fg-select-wrap,.fg-custom{min-width:0}
+  .trackers-grid{grid-template-columns:1fr}
+  .times-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="print-view" id="printView"></div>
+
+<div class="modal-overlay" id="copyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📋 Copy Meals</div>
+      <button class="modal-close" onclick="closeModal('copyModal')">×</button>
+    </div>
+    <div class="modal-body" id="copyModalBody"></div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="closeModal('copyModal')">Cancel</button>
+      <button class="modal-btn primary" onclick="executeCopy()">Copy</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="timesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⏰ Edit Meal Times</div>
+      <button class="modal-close" onclick="closeModal('timesModal')">×</button>
+    </div>
+    <div class="modal-body" id="timesModalBody"></div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="resetTimes()">Reset Default</button>
+      <button class="modal-btn primary" onclick="saveTimes()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="fatGuideModal">
+  <div class="modal" style="max-width:550px">
+    <div class="modal-header">
+      <div class="modal-title">🫒 Fat Guide — 3 Portions Per Day</div>
+      <button class="modal-close" onclick="closeModal('fatGuideModal')">×</button>
+    </div>
+    <div class="modal-body" id="fatGuideModalBody"></div>
+    <div class="modal-footer">
+      <button class="modal-btn primary" onclick="closeModal('fatGuideModal')">Got it!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CORE DATA
+// ═══════════════════════════════════════════════════════════
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const MEALS=[
+  {id:"breakfast",name:"Breakfast",icon:"☀️",defaultTime:"08:00"},
+  {id:"snack1",name:"Snack 1",icon:"🥜",defaultTime:"10:30"},
+  {id:"lunch",name:"Lunch",icon:"🍽️",defaultTime:"13:00"},
+  {id:"snack2",name:"Snack 2",icon:"🍎",defaultTime:"16:00"},
+  {id:"supper",name:"Supper",icon:"🌙",defaultTime:"19:00"},
+  {id:"snack3",name:"Late Snack",icon:"🫖",defaultTime:"22:00"}
+];
+const FOOD_GROUPS=[
+  {id:"milk",name:"Milk/Dairy",icon:"🥛",color:{bg:"var(--milk-bg)",bd:"var(--milk-bd)",tx:"var(--milk-tx)"}},
+  {id:"fruit",name:"Fruit",icon:"🍓",color:{bg:"var(--fruit-bg)",bd:"var(--fruit-bd)",tx:"var(--fruit-tx)"}},
+  {id:"veg_a",name:"Vegetable A",icon:"🥦",color:{bg:"var(--vega-bg)",bd:"var(--vega-bd)",tx:"var(--vega-tx)"}},
+  {id:"veg_b",name:"Vegetable B",icon:"🥕",color:{bg:"var(--vegb-bg)",bd:"var(--vegb-bd)",tx:"var(--vegb-tx)"}},
+  {id:"carbs",name:"Carbs/Starch",icon:"🍞",color:{bg:"var(--carb-bg)",bd:"var(--carb-bd)",tx:"var(--carb-tx)"}},
+  {id:"protein",name:"Protein",icon:"🥩",color:{bg:"var(--prot-bg)",bd:"var(--prot-bd)",tx:"var(--prot-tx)"}},
+  {id:"fat",name:"Fat",icon:"🫒",color:{bg:"var(--fat-bg)",bd:"var(--fat-bd)",tx:"var(--fat-tx)"}},
+];
+const PORTIONS={
+  breakfast:{milk:0.5,fruit:0,veg_a:0,veg_b:0,carbs:2,protein:1,fat:0},
+  snack1:{milk:0,fruit:1,veg_a:0,veg_b:0,carbs:1,protein:0,fat:0},
+  lunch:{milk:0.5,fruit:0,veg_a:1,veg_b:0,carbs:2,protein:2,fat:0},
+  snack2:{milk:0,fruit:1,veg_a:0,veg_b:0,carbs:1,protein:0,fat:0},
+  supper:{milk:0,fruit:0,veg_a:1,veg_b:1,carbs:1,protein:4,fat:0},
+  snack3:{milk:1,fruit:0,veg_a:0,veg_b:0,carbs:1,protein:0,fat:0},
+};
+
+const DAILY_LIMITS = { fat: 3, sugar: 4 };
+
+// ═══════════════════════════════════════════════════════════
+//  FOOD OPTIONS
+// ═══════════════════════════════════════════════════════════
+const SECTION = "section";
+
+const OPTIONS = {
+  milk: [
+    {t:SECTION, label:"── BEST (low fat) ──"},
+    {id:"milk2",name:"Milk 2%",rating:"g",baseAmt:250,unit:"ml"},
+    {id:"buttermilk",name:"Buttermilk",rating:"g",baseAmt:250,unit:"ml"},
+    {id:"yogurt_plain",name:"Yogurt plain unsweetened",rating:"g",baseAmt:250,unit:"ml"},
+    {id:"yogurt_lf",name:"Yogurt low-fat flavoured",rating:"g",baseAmt:175,unit:"ml"},
+    {id:"cream_lf",name:"Cream low-fat",rating:"g",baseAmt:250,unit:"ml"},
+    {id:"custard_lf",name:"Custard low-fat",rating:"g",baseAmt:250,unit:"ml"},
+    {id:"milkpowder",name:"Milk powder",rating:"y",baseAmt:250,unit:"ml made up"},
+    {t:SECTION, label:"── LIMIT (full cream) ──"},
+    {id:"fullcream",name:"Full cream milk",rating:"r",baseAmt:250,unit:"ml"},
+    {id:"cream_full",name:"Cream full",rating:"r",baseAmt:250,unit:"ml"},
+    {id:"condensed",name:"Condensed milk",rating:"r",baseAmt:0,unit:"text",text:"limit"},
+  ],
+  fruit: [
+    {t:SECTION, label:"── LOW GI (best) ──"},
+    {id:"apple",name:"Apple",rating:"g",baseAmt:1,unit:"tennis ball size"},
+    {id:"pear",name:"Pear",rating:"g",baseAmt:1,unit:"medium"},
+    {id:"orange",name:"Orange",rating:"g",baseAmt:1,unit:"medium"},
+    {id:"peach",name:"Peach",rating:"g",baseAmt:1,unit:"medium"},
+    {id:"nectarine",name:"Nectarine",rating:"g",baseAmt:1,unit:"medium"},
+    {id:"plum",name:"Plum",rating:"g",baseAmt:2,unit:"medium"},
+    {id:"grapefruit",name:"Grapefruit",rating:"g",baseAmt:1,unit:"medium"},
+    {id:"strawberries",name:"Strawberries",rating:"g",baseAmt:8,unit:"large"},
+    {id:"cherries",name:"Cherries",rating:"g",baseAmt:15,unit:"pcs"},
+    {id:"grapes",name:"Grapes",rating:"g",baseAmt:15,unit:"medium"},
+    {id:"kiwi",name:"Kiwi",rating:"g",baseAmt:1,unit:"large"},
+    {id:"dried_fruit",name:"Dried fruit",rating:"g",baseAmt:0.5,unit:"tennis ball"},
+    {t:SECTION, label:"── MEDIUM GI ──"},
+    {id:"banana",name:"Banana",rating:"y",baseAmt:0.5,unit:"medium"},
+    {id:"mango",name:"Mango",rating:"y",baseAmt:0.5,unit:"medium"},
+    {id:"papaya",name:"Papaya",rating:"y",baseAmt:0.5,unit:"medium"},
+    {id:"pineapple",name:"Pineapple",rating:"y",baseAmt:1,unit:"thick slice"},
+    {id:"lychees",name:"Lychees",rating:"y",baseAmt:6,unit:"pcs"},
+    {id:"naartjie",name:"Naartjie / Tangerine",rating:"y",baseAmt:2,unit:"small"},
+    {id:"apricots",name:"Apricots fresh",rating:"y",baseAmt:3,unit:"medium"},
+    {id:"fruitjuice",name:"Fruit juice",rating:"y",baseAmt:60,unit:"ml"},
+    {t:SECTION, label:"── HIGH GI (limit) ──"},
+    {id:"watermelon",name:"Watermelon",rating:"r",baseAmt:1,unit:"wedge"},
+    {id:"spanspek",name:"Spanspek / Melon",rating:"r",baseAmt:1,unit:"wedge"},
+    {id:"tinned_syrup",name:"Fruit tinned in syrup",rating:"r",baseAmt:0,unit:"text",text:"avoid"},
+  ],
+  veg_a: [
+    {t:SECTION, label:"── ALL LOW GI — free choice ──"},
+    {id:"asparagus",name:"Asparagus",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"lettuce",name:"Lettuce / Salad leaves",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"cauliflower",name:"Cauliflower",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"broccoli",name:"Broccoli",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"eggplant",name:"Eggplant",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"greenbeans",name:"Green beans",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"cucumber",name:"Cucumber",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"babymarrow",name:"Baby marrow / Courgette",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"marrow",name:"Marrow",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"radish",name:"Radish",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"mushrooms",name:"Mushrooms",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"celery",name:"Celery",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"spinach",name:"Spinach",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"tomato",name:"Tomato",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"cabbage",name:"Cabbage",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"peppers",name:"Peppers",rating:"g",baseAmt:1,unit:"cup"},
+    {id:"vegjuice",name:"Vegetable juice pure",rating:"g",baseAmt:1,unit:"cup"},
+  ],
+  veg_b: [
+    {t:SECTION, label:"── ½ CUP BASE PORTIONS ──"},
+    {id:"beetroot",name:"Beetroot",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"peas",name:"Peas",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"pumpkin",name:"Pumpkin / Butternut",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"carrots",name:"Carrots",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"mixedveg",name:"Mixed vegetables",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"onion",name:"Onion",rating:"y",baseAmt:0.5,unit:"cup"},
+    {id:"vegsoup",name:"Vegetable soup thick",rating:"y",baseAmt:0.5,unit:"cup"},
+    {t:SECTION, label:"── HIGH GI (limit) ──"},
+    {id:"mixvegpot",name:"Mixed veg with potato",rating:"r",baseAmt:0.5,unit:"cup"},
+  ],
+  carbs: [
+    {t:SECTION, label:"── LOW GI BREAD (best) ──"},
+    {id:"seedbread",name:"Seed bread",rating:"g",baseAmt:1,unit:"slice (30g)"},
+    {id:"pumpernickel",name:"Pumpernickel",rating:"g",baseAmt:1,unit:"slice"},
+    {id:"ryebread",name:"Rye bread",rating:"g",baseAmt:1,unit:"slice"},
+    {id:"provitas",name:"Provitas",rating:"g",baseAmt:3,unit:"biscuits"},
+    {id:"ryvita",name:"Ryvita / Bran S",rating:"g",baseAmt:2,unit:"biscuits"},
+    {id:"rusk",name:"Rusk wholegrain",rating:"g",baseAmt:1,unit:"small (20g)"},
+    {id:"pita",name:"Pita bread",rating:"y",baseAmt:0.5,unit:"round"},
+    {id:"rollbrown",name:"Bread roll brown",rating:"y",baseAmt:0.5,unit:"medium (30g)"},
+    {id:"creamcrack",name:"Cream crackers",rating:"y",baseAmt:2,unit:"pcs"},
+    {id:"crackerbread",name:"Crackerbread",rating:"y",baseAmt:2,unit:"pcs"},
+    {id:"whitebread",name:"White bread",rating:"r",baseAmt:1,unit:"slice (30g)"},
+    {t:SECTION, label:"── LOW GI CEREAL (best) ──"},
+    {id:"allbran",name:"All Bran / Hi-Fibre Bran",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"muesli",name:"Muesli (no sugar)",rating:"g",baseAmt:0.5,unit:"cup (30g)"},
+    {id:"oats",name:"Oats / Oat bran",rating:"g",baseAmt:0.5,unit:"cup cooked"},
+    {id:"pronutro",name:"Pronutro original",rating:"g",baseAmt:0.5,unit:"cup (30g)"},
+    {id:"shreddedwheat",name:"Shredded Wheat",rating:"y",baseAmt:30,unit:"g"},
+    {id:"maltabella",name:"Maltabella / Mieliepap",rating:"y",baseAmt:0.5,unit:"cup cooked"},
+    {id:"specialk",name:"Special K",rating:"y",baseAmt:30,unit:"g"},
+    {id:"cornflakes",name:"Corn Flakes",rating:"r",baseAmt:30,unit:"g"},
+    {id:"ricecrispies",name:"Rice Crispies",rating:"r",baseAmt:30,unit:"g"},
+    {id:"weetbix",name:"Weetbix / Nutrific",rating:"r",baseAmt:1,unit:"biscuit"},
+    {id:"frosties",name:"Frosties / Strawberry Pops",rating:"r",baseAmt:30,unit:"g"},
+    {t:SECTION, label:"── LOW GI STARCH (best) ──"},
+    {id:"sweetpotato",name:"Sweet potato",rating:"g",baseAmt:0.5,unit:"medium"},
+    {id:"pasta",name:"Pasta cooked",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"basmati",name:"Basmati rice",rating:"g",baseAmt:0.5,unit:"cup cooked"},
+    {id:"lentils",name:"Lentils / Dried beans",rating:"g",baseAmt:0.5,unit:"cup cooked"},
+    {id:"bakedbeans",name:"Baked beans",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"samp",name:"Samp cooked",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"couscous",name:"Couscous cooked",rating:"y",baseAmt:0.5,unit:"cup"},
+    {id:"brownrice",name:"Brown rice",rating:"y",baseAmt:0.5,unit:"cup cooked"},
+    {id:"mealies",name:"Mealies / Corn",rating:"y",baseAmt:1,unit:"cob or ½ cup"},
+    {id:"popcorn",name:"Popcorn plain",rating:"y",baseAmt:3,unit:"cups"},
+    {id:"potato",name:"Potato boiled/baked",rating:"r",baseAmt:1,unit:"medium (100g)"},
+    {id:"whiterice",name:"White rice",rating:"r",baseAmt:0.5,unit:"cup cooked"},
+    {id:"chips",name:"Chips / Fries",rating:"r",baseAmt:0.25,unit:"cup"},
+    {id:"noodles2min",name:"2-Minute noodles",rating:"r",baseAmt:0.5,unit:"pack"},
+  ],
+  protein: [
+    {t:SECTION, label:"── LOW FAT BEEF (best) ──"},
+    {id:"fillet",name:"Fillet / T-bone / Rump lean",rating:"g",baseAmt:30,unit:"g"},
+    {id:"biltong",name:"Biltong lean",rating:"g",baseAmt:20,unit:"g"},
+    {id:"mince",name:"Mince lean",rating:"y",baseAmt:30,unit:"g"},
+    {id:"stew",name:"Stewing beef lean",rating:"y",baseAmt:30,unit:"g"},
+    {id:"boerewors",name:"Boerewors",rating:"r",baseAmt:30,unit:"g"},
+    {id:"organ",name:"Organ meat (tongue/liver)",rating:"r",baseAmt:30,unit:"g"},
+    {t:SECTION, label:"── LOW FAT POULTRY (best) ──"},
+    {id:"chickenbreast",name:"Chicken breast skinless",rating:"g",baseAmt:40,unit:"g"},
+    {id:"turkey",name:"Turkey breast",rating:"g",baseAmt:40,unit:"g"},
+    {id:"ostrich",name:"Ostrich",rating:"g",baseAmt:30,unit:"g"},
+    {id:"chickenthigh",name:"Chicken thigh skinless",rating:"y",baseAmt:40,unit:"g"},
+    {id:"chickenskin",name:"Chicken with skin",rating:"r",baseAmt:40,unit:"g"},
+    {t:SECTION, label:"── LAMB ──"},
+    {id:"lambchops",name:"Lamb chops lean",rating:"g",baseAmt:30,unit:"g"},
+    {id:"lambleg",name:"Lamb leg",rating:"y",baseAmt:30,unit:"g"},
+    {id:"lambrib",name:"Lamb rib / fatty cuts",rating:"r",baseAmt:30,unit:"g"},
+    {t:SECTION, label:"── PORK ──"},
+    {id:"porkfillet",name:"Pork fillet",rating:"g",baseAmt:30,unit:"g"},
+    {id:"porkchops",name:"Pork chops lean",rating:"y",baseAmt:30,unit:"g"},
+    {id:"bacon",name:"Bacon lean",rating:"y",baseAmt:30,unit:"g"},
+    {id:"porkribs",name:"Pork ribs / belly",rating:"r",baseAmt:30,unit:"g"},
+    {id:"porksausage",name:"Pork sausage / spek",rating:"r",baseAmt:30,unit:"g"},
+    {t:SECTION, label:"── LOW FAT FISH (best) ──"},
+    {id:"whitefish",name:"White fish (hake/sole/kingklip)",rating:"g",baseAmt:50,unit:"g"},
+    {id:"tuna",name:"Tuna in water",rating:"g",baseAmt:50,unit:"g"},
+    {id:"calamari",name:"Calamari",rating:"g",baseAmt:50,unit:"g"},
+    {id:"prawns",name:"Prawns / Shrimp",rating:"g",baseAmt:50,unit:"g"},
+    {id:"salmon",name:"Salmon / Trout (omega-3)",rating:"y",baseAmt:50,unit:"g"},
+    {id:"sardines",name:"Sardines (omega-3)",rating:"y",baseAmt:50,unit:"g"},
+    {id:"mackerel",name:"Mackerel / Herring",rating:"y",baseAmt:50,unit:"g"},
+    {id:"fishoil",name:"Fish in oil",rating:"r",baseAmt:50,unit:"g"},
+    {id:"fishfried",name:"Fried / battered fish",rating:"r",baseAmt:50,unit:"g"},
+    {t:SECTION, label:"── EGGS (max 3/week) ──"},
+    {id:"eggboiled",name:"Egg boiled / poached",rating:"g",baseAmt:1,unit:"medium"},
+    {id:"eggscrambled",name:"Egg scrambled",rating:"y",baseAmt:1,unit:"medium"},
+    {id:"eggfried",name:"Egg fried / omelette with fat",rating:"r",baseAmt:1,unit:"pcs"},
+    {t:SECTION, label:"── CHEESE ──"},
+    {id:"cottage",name:"Fat-free cottage cheese",rating:"g",baseAmt:0.25,unit:"cup"},
+    {id:"creamcheeseff",name:"Fat-free cream cheese",rating:"g",baseAmt:30,unit:"g"},
+    {id:"mozzarella",name:"Mozzarella",rating:"y",baseAmt:30,unit:"g"},
+    {id:"edam",name:"Edam",rating:"y",baseAmt:30,unit:"g"},
+    {id:"brie",name:"Brie / Camembert",rating:"y",baseAmt:30,unit:"g"},
+    {id:"fetalf",name:"Feta reduced fat",rating:"y",baseAmt:30,unit:"g"},
+    {id:"cheddar",name:"Cheddar / Gouda",rating:"r",baseAmt:30,unit:"g"},
+    {id:"creamcheese",name:"Cream cheese full",rating:"r",baseAmt:30,unit:"g"},
+    {id:"parmesan",name:"Parmesan",rating:"r",baseAmt:30,unit:"g"},
+    {t:SECTION, label:"── LEGUMES ──"},
+    {id:"legumes",name:"Lentils / Beans",rating:"g",baseAmt:0.5,unit:"cup"},
+    {id:"peanutbutter",name:"Peanut butter",rating:"y",baseAmt:3,unit:"tsp"},
+    {t:SECTION, label:"── PROCESSED (limit) ──"},
+    {id:"coldmeat",name:"Lean cold meat",rating:"y",baseAmt:30,unit:"g"},
+    {id:"ham",name:"Cooked ham",rating:"y",baseAmt:30,unit:"g"},
+    {id:"salami",name:"Salami / Poloni / Paté",rating:"r",baseAmt:30,unit:"g"},
+    {id:"vienna",name:"Vienna sausages",rating:"r",baseAmt:30,unit:"g"},
+  ],
+  fat: [
+    {t:SECTION, label:"── BEST: Mono-unsaturated ──"},
+    {id:"oliveoil",name:"Olive oil",rating:"g",baseAmt:5,unit:"ml (1 tsp)"},
+    {id:"canola",name:"Canola oil",rating:"g",baseAmt:5,unit:"ml (1 tsp)"},
+    {id:"avocado",name:"Avocado",rating:"g",baseAmt:0.25,unit:"small"},
+    {id:"nuts",name:"Mixed nuts",rating:"g",baseAmt:8,unit:"nuts"},
+    {id:"olives",name:"Olives",rating:"g",baseAmt:5,unit:"medium"},
+    {id:"pbfat",name:"Peanut butter",rating:"g",baseAmt:5,unit:"ml (1 tsp)"},
+    {id:"groundnut",name:"Groundnut oil",rating:"g",baseAmt:5,unit:"ml (1 tsp)"},
+    {t:SECTION, label:"── GOOD: Poly-unsaturated ──"},
+    {id:"sunfloweroil",name:"Sunflower oil",rating:"y",baseAmt:5,unit:"ml (1 tsp)"},
+    {id:"softmarg",name:"Soft margarine",rating:"y",baseAmt:5,unit:"ml (1 tsp)"},
+    {id:"flaxseed",name:"Flaxseed oil",rating:"y",baseAmt:5,unit:"ml (1 tsp)"},
+    {id:"sunflowerseeds",name:"Sunflower seeds",rating:"y",baseAmt:15,unit:"ml (3 tsp)"},
+    {t:SECTION, label:"── LIMIT: Saturated ──"},
+    {id:"butter",name:"Butter",rating:"r",baseAmt:5,unit:"ml (1 tsp)"},
+    {id:"mayo",name:"Mayonnaise",rating:"r",baseAmt:5,unit:"ml (1 tsp)"},
+    {id:"mayolight",name:"Light mayonnaise",rating:"r",baseAmt:10,unit:"ml"},
+    {id:"dressing",name:"Salad dressing",rating:"r",baseAmt:5,unit:"ml"},
+    {id:"lightmarg",name:"Light margarine",rating:"r",baseAmt:10,unit:"ml"},
+    {id:"thincream",name:"Thin cream",rating:"r",baseAmt:10,unit:"ml"},
+    {id:"coconutoil",name:"Coconut oil",rating:"r",baseAmt:5,unit:"ml"},
+  ],
+};
+
+// ═══════════════════════════════════════════════════════════
+//  AMOUNT SCALING ENGINE
+// ═══════════════════════════════════════════════════════════
+const RATING_EMOJI = {g:"🟢", y:"🟡", r:"🔴"};
+
+function scaleAmount(item, multiplier) {
+  if (!item || item.t === SECTION) return "";
+  if (item.unit === "text") return item.text || "";
+  const scaled = item.baseAmt * multiplier;
+  const fmt = (n) => {
+    if (n === 0.25) return "¼";
+    if (n === 0.5) return "½";
+    if (n === 0.75) return "¾";
+    if (n === 1.5) return "1½";
+    if (n === 2.5) return "2½";
+    if (Number.isInteger(n)) return n.toString();
+    const frac = n % 1;
+    const whole = Math.floor(n);
+    if (Math.abs(frac - 0.25) < 0.01) return whole > 0 ? whole + "¼" : "¼";
+    if (Math.abs(frac - 0.5) < 0.01) return whole > 0 ? whole + "½" : "½";
+    if (Math.abs(frac - 0.75) < 0.01) return whole > 0 ? whole + "¾" : "¾";
+    return n % 1 === 0 ? n.toString() : n.toFixed(1);
+  };
+  return `${fmt(scaled)} ${item.unit}`;
+}
+
+function buildOptionLabel(item, multiplier) {
+  const emoji = RATING_EMOJI[item.rating] || "";
+  const amount = scaleAmount(item, multiplier);
+  return `${emoji} ${item.name} — ${amount}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+const STORAGE_KEY = "mealplan-diet-v8";
+const TRACKERS_KEY = "mealplan-trackers-v8";
+const TIMES_KEY = "mealplan-times-v8";
+let plan = {};
+let trackers = {};
+let mealTimes = {};
+let activeDay = 0;
+let openMeals = {};
+let trackersOpen = true;
+let copyState = { mode: null, sourceDay: null };
+
+function initPlan() {
+  const p = {};
+  DAYS.forEach(d => { p[d] = {}; MEALS.forEach(m => { p[d][m.id] = {}; FOOD_GROUPS.forEach(fg => { p[d][m.id][fg.id] = ""; }); }); });
+  return p;
+}
+
+function initTrackers() {
+  const t = {};
+  DAYS.forEach(d => { t[d] = { fat: 0, sugar: 0 }; });
+  return t;
+}
+
+function initMealTimes() {
+  const t = {};
+  MEALS.forEach(m => { t[m.id] = m.defaultTime; });
+  return t;
+}
+
+function loadPlan() {
+  try {
+    const r = localStorage.getItem(STORAGE_KEY);
+    if (r) {
+      const s = JSON.parse(r);
+      const m = initPlan();
+      DAYS.forEach(d => { if (s[d]) MEALS.forEach(ml => { if (s[d][ml.id]) FOOD_GROUPS.forEach(fg => { if (s[d][ml.id][fg.id] !== undefined) m[d][ml.id][fg.id] = s[d][ml.id][fg.id]; }); }); });
+      return m;
+    }
+  } catch (e) {}
+  return initPlan();
+}
+
+function loadTrackers() {
+  try {
+    const r = localStorage.getItem(TRACKERS_KEY);
+    if (r) {
+      const s = JSON.parse(r);
+      const t = initTrackers();
+      DAYS.forEach(d => { if (s[d]) { t[d].fat = s[d].fat || 0; t[d].sugar = s[d].sugar || 0; } });
+      return t;
+    }
+  } catch (e) {}
+  return initTrackers();
+}
+
+function loadMealTimes() {
+  try {
+    const r = localStorage.getItem(TIMES_KEY);
+    if (r) {
+      const s = JSON.parse(r);
+      const t = initMealTimes();
+      MEALS.forEach(m => { if (s[m.id]) t[m.id] = s[m.id]; });
+      return t;
+    }
+  } catch (e) {}
+  return initMealTimes();
+}
+
+function savePlan() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(plan)); } catch (e) {} }
+function saveTrackers() { try { localStorage.setItem(TRACKERS_KEY, JSON.stringify(trackers)); } catch (e) {} }
+function saveMealTimes() { try { localStorage.setItem(TIMES_KEY, JSON.stringify(mealTimes)); } catch (e) {} }
+
+function getMealFilledCount(day, mealId) {
+  const portions = PORTIONS[mealId];
+  let filled = 0, total = 0;
+  FOOD_GROUPS.forEach(fg => { if (portions[fg.id] > 0) { total++; if (plan[day][mealId][fg.id]?.trim()) filled++; } });
+  return { filled, total };
+}
+
+function getDayStats(day) {
+  let filled = 0, total = 0;
+  MEALS.forEach(m => { const s = getMealFilledCount(day, m.id); filled += s.filled; total += s.total; });
+  return { filled, total };
+}
+
+function getTotalStats() {
+  let filled = 0, total = 0;
+  DAYS.forEach(d => { const s = getDayStats(d); filled += s.filled; total += s.total; });
+  return { filled, total };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function escAttr(s) { return String(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+function render() {
+  const ts = getTotalStats();
+  const pct = ts.total ? Math.round(ts.filled / ts.total * 100) : 0;
+  const day = DAYS[activeDay];
+  const ds = getDayStats(day);
+  const dt = trackers[day] || { fat: 0, sugar: 0 };
+
+  let html = `
+  <div class="header">
+    <h1>🥗 Meal Planner</h1>
+    <div class="sub">7000 kJ · Protein 20% · Carbs 50% · Fat 30%</div>
+    <div class="header-stats">
+      <div class="stat-pill">📊 Week <span class="val">${ts.filled}/${ts.total} (${pct}%)</span></div>
+      <div class="stat-pill">🫒 Fat <span class="val">${dt.fat}/${DAILY_LIMITS.fat}</span></div>
+      <div class="stat-pill">🧂 Sugar <span class="val">${dt.sugar}/${DAILY_LIMITS.sugar} tsp</span></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item">🟢 Best</div>
+      <div class="legend-item">🟡 Moderate</div>
+      <div class="legend-item">🔴 Limit</div>
+    </div>
+    <div class="action-bar">
+      <button class="action-btn primary" onclick="toggleTrackers()">📊 Trackers</button>
+      <button class="action-btn secondary" onclick="showFatGuide()">🫒 Fat Guide</button>
+      <button class="action-btn secondary" onclick="showTimesModal()">⏰ Times</button>
+      <button class="action-btn secondary" onclick="printPlan()">🖨️ Print</button>
+    </div>
+  </div>
+  
+  <div class="trackers-panel${trackersOpen ? ' open' : ''}">
+    <div class="trackers-title">📊 Daily Trackers — ${day}</div>
+    <div class="trackers-grid">
+      ${renderTracker('fat', '🫒 Fat Portions', dt.fat, DAILY_LIMITS.fat)}
+      ${renderTracker('sugar', '🧂 Sugar (tsp)', dt.sugar, DAILY_LIMITS.sugar)}
+    </div>
+  </div>
+  
+  <div class="day-tabs">`;
+
+  DAYS.forEach((d, i) => {
+    const s = getDayStats(d);
+    const act = i === activeDay ? ' active' : '';
+    const ctHtml = s.filled > 0 ? `<span class="ct">${s.filled}/${s.total}</span>` : '';
+    html += `<button class="day-tab${act}" onclick="switchDay(${i})">${d.slice(0, 3)}${ctHtml}</button>`;
+  });
+
+  html += `</div><div class="day-content">
+    <div class="day-header">
+      <div class="day-title">${day} <span>${ds.filled}/${ds.total}</span></div>
+      <div class="day-actions">
+        <button class="day-btn" onclick="showCopyModal('day')">📋 Copy Day</button>
+        <button class="day-btn" onclick="showCopyModal('week')">📋 Fill Week</button>
+        <button class="day-btn" onclick="clearDay()">🗑️ Clear Day</button>
+        <button class="day-btn" onclick="clearWeek()">🗑️ Clear Week</button>
+      </div>
+    </div>`;
+
+  MEALS.forEach(meal => {
+    const portions = PORTIONS[meal.id];
+    const st = getMealFilledCount(day, meal.id);
+    const isOpen = !!openMeals[meal.id];
+    const complete = st.filled === st.total && st.total > 0;
+    const badgeStyle = complete ? 'background:#E8F5E9;color:#2E7D32' : 'background:var(--bg);color:var(--muted)';
+    const time = mealTimes[meal.id] || meal.defaultTime;
+
+    let tagsHtml = '';
+    if (!isOpen && st.filled > 0) {
+      tagsHtml = '<div class="filled-tags">';
+      FOOD_GROUPS.forEach(fg => {
+        if (portions[fg.id] <= 0) return;
+        const storedVal = plan[day][meal.id][fg.id]?.trim();
+        if (!storedVal) return;
+        const c = fg.color;
+        const items = OPTIONS[fg.id] || [];
+        const item = items.find(it => it.id === storedVal);
+        const mult = portions[fg.id];
+        let display, dot;
+        if (item) {
+          display = `${item.name} — ${scaleAmount(item, mult)}`;
+          dot = RATING_EMOJI[item.rating] || '';
+        } else {
+          display = storedVal;
+          dot = '✏️';
+        }
+        if (display.length > 35) display = display.slice(0, 32) + '...';
+        tagsHtml += `<span class="filled-tag" style="background:${c.bg};border:1px solid ${c.bd};color:${c.tx}">${dot} ${fg.icon} ${esc(display)}</span>`;
+      });
+      tagsHtml += '</div>';
+    }
+
+    html += `<div class="meal-card">
+      <div class="meal-header" onclick="toggleMeal('${meal.id}')">
+        <div class="meal-left">
+          <div class="meal-name"><span class="ico">${meal.icon}</span>${meal.name}</div>
+          <div class="meal-time" onclick="event.stopPropagation()">${time}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="meal-badge" style="${badgeStyle}">${st.filled}/${st.total}</div>
+          <span class="chevron${isOpen ? ' open' : ''}">▾</span>
+        </div>
+      </div>
+      ${!isOpen ? tagsHtml : ''}
+      <div class="meal-body${isOpen ? ' open' : ''}">`;
+
+    FOOD_GROUPS.forEach(fg => {
+      const portionCount = portions[fg.id];
+      if (portionCount <= 0) return;
+
+      const c = fg.color;
+      const currentVal = plan[day][meal.id][fg.id] || '';
+      const opts = OPTIONS[fg.id] || [];
+      const fieldId = `sel_${day}_${meal.id}_${fg.id}`;
+      const portLabel = portionCount === 0.5 ? '½' : portionCount.toString();
+      const isInOptions = opts.some(it => it.id === currentVal);
+      const isCustom = currentVal && !isInOptions;
+
+      html += `<div class="fg-row">
+        <div class="fg-label" style="color:${c.tx}"><span class="dot" style="background:${c.bd}"></span>${fg.name}</div>
+        <div class="fg-portions">×${portLabel}</div>
+        <div class="fg-select-wrap"${isCustom ? ' style="display:none"' : ''}>
+          <select class="fg-select" id="${fieldId}" style="border-color:${c.bd}"
+            onchange="selectFood('${escAttr(day)}','${meal.id}','${fg.id}',this)">
+            <option value="">Choose...</option>`;
+
+      opts.forEach(item => {
+        if (item.t === SECTION) {
+          html += `<option disabled style="font-weight:700;color:#888;background:#f5f2ed">${esc(item.label)}</option>`;
+        } else {
+          const label = buildOptionLabel(item, portionCount);
+          const sel = currentVal === item.id ? ' selected' : '';
+          html += `<option value="${escAttr(item.id)}"${sel}>${esc(label)}</option>`;
+        }
+      });
+
+      html += `<option value="__custom__">✏️ Type custom...</option>`;
+      html += `</select></div>`;
+
+      html += `<div class="fg-custom"${!isCustom ? ' style="display:none"' : ''}>
+        <input type="text" id="${fieldId}_cust" value="${escAttr(currentVal)}" 
+          placeholder="Type your own..." style="border-color:${c.bd}" 
+          onchange="customFood('${escAttr(day)}','${meal.id}','${fg.id}',this)"
+          onblur="customFoodBlur('${escAttr(day)}','${meal.id}','${fg.id}',this)"
+          onkeydown="if(event.key==='Enter')this.blur()">
+      </div>`;
+
+      html += `</div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById('app').innerHTML = html;
+}
+
+function renderTracker(type, label, current, max) {
+  const pct = Math.min((current / max) * 100, 100);
+  const isOver = current > max;
+  const fillClass = isOver ? 'over' : type;
+  
+  let buttons = '';
+  for (let i = 1; i <= max; i++) {
+    const filled = i <= current;
+    let cls = 'tracker-btn';
+    if (filled && !isOver) cls += ' filled';
+    if (filled && isOver) cls += ' filled';
+    buttons += `<button class="${cls}" onclick="setTracker('${type}', ${i === current ? i - 1 : i})">${i}</button>`;
+  }
+  for (let i = max + 1; i <= max + 2; i++) {
+    const filled = i <= current;
+    let cls = 'tracker-btn';
+    if (filled) cls += ' over';
+    buttons += `<button class="${cls}" onclick="setTracker('${type}', ${i === current ? i - 1 : i})" style="opacity:0.6">${i}</button>`;
+  }
+  
+  return `
+    <div class="tracker-card">
+      <div class="tracker-header">
+        <div class="tracker-label">${label}</div>
+        <div class="tracker-count">${current} / ${max}${isOver ? ' ⚠️' : ''}</div>
+      </div>
+      <div class="tracker-bar">
+        <div class="tracker-fill ${fillClass}" style="width:${pct}%"></div>
+      </div>
+      <div class="tracker-buttons">${buttons}</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INTERACTIONS
+// ═══════════════════════════════════════════════════════════
+function switchDay(i) { activeDay = i; render(); }
+function toggleMeal(mealId) { openMeals[mealId] = !openMeals[mealId]; render(); }
+function toggleTrackers() { trackersOpen = !trackersOpen; render(); }
+
+function setTracker(type, value) {
+  const day = DAYS[activeDay];
+  trackers[day][type] = Math.max(0, value);
+  saveTrackers();
+  render();
+}
+
+function selectFood(day, mealId, fgId, sel) {
+  const val = sel.value;
+  if (val === '__custom__') {
+    plan[day][mealId][fgId] = '';
+    savePlan();
+    render();
+    setTimeout(() => {
+      const inp = document.getElementById(`sel_${day}_${mealId}_${fgId}_cust`);
+      if (inp) {
+        inp.parentElement.style.display = 'block';
+        inp.focus();
+      }
+    }, 50);
+    return;
+  }
+  plan[day][mealId][fgId] = val;
+  savePlan();
+  render();
+}
+
+function customFood(day, mealId, fgId, inp) {
+  plan[day][mealId][fgId] = inp.value.trim();
+  savePlan();
+}
+
+function customFoodBlur(day, mealId, fgId, inp) {
+  const val = inp.value.trim();
+  if (!val) {
+    plan[day][mealId][fgId] = '';
+    savePlan();
+    render();
+  }
+}
+
+function clearDay() {
+  if (!confirm(`Clear all meals for ${DAYS[activeDay]}?`)) return;
+  const day = DAYS[activeDay];
+  MEALS.forEach(m => { FOOD_GROUPS.forEach(fg => { plan[day][m.id][fg.id] = ''; }); });
+  trackers[day] = { fat: 0, sugar: 0 };
+  savePlan(); saveTrackers(); render();
+}
+
+function clearWeek() {
+  if (!confirm('Clear ALL meals for the entire week?')) return;
+  plan = initPlan();
+  trackers = initTrackers();
+  savePlan(); saveTrackers(); render();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MEAL TIMES
+// ═══════════════════════════════════════════════════════════
+function showTimesModal() {
+  let html = '<div class="times-grid">';
+  MEALS.forEach(meal => {
+    const time = mealTimes[meal.id] || meal.defaultTime;
+    html += `
+      <div class="time-row">
+        <span class="meal-ico">${meal.icon}</span>
+        <span class="meal-label">${meal.name}</span>
+        <input type="time" id="time_${meal.id}" value="${time}">
+      </div>
+    `;
+  });
+  html += '</div>';
+  document.getElementById('timesModalBody').innerHTML = html;
+  openModal('timesModal');
+}
+
+function saveTimes() {
+  MEALS.forEach(meal => {
+    const inp = document.getElementById(`time_${meal.id}`);
+    if (inp && inp.value) mealTimes[meal.id] = inp.value;
+  });
+  saveMealTimes();
+  closeModal('timesModal');
+  render();
+}
+
+function resetTimes() {
+  mealTimes = initMealTimes();
+  saveMealTimes();
+  closeModal('timesModal');
+  render();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FAT GUIDE
+// ═══════════════════════════════════════════════════════════
+function showFatGuide() {
+  const fatOptions = OPTIONS.fat;
+  
+  let html = '';
+  let currentSection = '';
+  
+  fatOptions.forEach(item => {
+    if (item.t === SECTION) {
+      if (currentSection) html += '</div></div>';
+      currentSection = item.label.replace(/─/g, '').trim();
+      html += `<div class="fat-section"><div class="fat-section-title">${currentSection}</div><div class="fat-list">`;
+    } else {
+      const emoji = RATING_EMOJI[item.rating] || '';
+      const portion = scaleAmount(item, 1);
+      html += `
+        <div class="fat-item">
+          <span class="rating">${emoji}</span>
+          <span class="name">${item.name}</span>
+          <span class="portion">${portion}</span>
+        </div>
+      `;
+    }
+  });
+  
+  if (currentSection) html += '</div></div>';
+  
+  html += `
+    <div class="fat-note">
+      <strong>💡 Remember:</strong> You get <strong>3 fat portions per day</strong> spread across your meals. 
+      Mono-unsaturated fats (🟢) are best — they lower cholesterol without affecting good HDL. 
+      Even healthy fats must be portion-controlled!
+    </div>
+  `;
+  
+  document.getElementById('fatGuideModalBody').innerHTML = html;
+  openModal('fatGuideModal');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COPY FUNCTIONALITY
+// ═══════════════════════════════════════════════════════════
+function showCopyModal(mode) {
+  copyState.mode = mode;
+  copyState.sourceDay = DAYS[activeDay];
+  
+  let html = '';
+  if (mode === 'day') {
+    html = `
+      <p style="margin-bottom:14px;color:var(--muted)">Copy <strong>${copyState.sourceDay}</strong>'s meals to:</p>
+      <select class="copy-select" id="copyTargetDay">
+        ${DAYS.filter(d => d !== copyState.sourceDay).map(d => `<option value="${d}">${d}</option>`).join('')}
+      </select>
+    `;
+  } else {
+    html = `
+      <p style="margin-bottom:14px;color:var(--muted)">Fill the week with <strong>${copyState.sourceDay}</strong>'s meals:</p>
+      <div class="copy-option selected" onclick="selectCopyOption(this, 'all')">
+        <div class="copy-option-title">All days</div>
+        <div class="copy-option-desc">Replace every day with ${copyState.sourceDay}'s plan</div>
+      </div>
+      <div class="copy-option" onclick="selectCopyOption(this, 'empty')">
+        <div class="copy-option-title">Empty days only</div>
+        <div class="copy-option-desc">Only fill days that have no meals planned</div>
+      </div>
+      <input type="hidden" id="copyWeekMode" value="all">
+    `;
+  }
+  
+  document.getElementById('copyModalBody').innerHTML = html;
+  openModal('copyModal');
+}
+
+function selectCopyOption(el, mode) {
+  document.querySelectorAll('.copy-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('copyWeekMode').value = mode;
+}
+
+function executeCopy() {
+  const source = copyState.sourceDay;
+  
+  if (copyState.mode === 'day') {
+    const target = document.getElementById('copyTargetDay').value;
+    MEALS.forEach(m => {
+      FOOD_GROUPS.forEach(fg => {
+        plan[target][m.id][fg.id] = plan[source][m.id][fg.id];
+      });
+    });
+    trackers[target] = { ...trackers[source] };
+  } else {
+    const weekMode = document.getElementById('copyWeekMode').value;
+    DAYS.forEach(d => {
+      if (d === source) return;
+      const dayStats = getDayStats(d);
+      if (weekMode === 'empty' && dayStats.filled > 0) return;
+      
+      MEALS.forEach(m => {
+        FOOD_GROUPS.forEach(fg => {
+          plan[d][m.id][fg.id] = plan[source][m.id][fg.id];
+        });
+      });
+      trackers[d] = { ...trackers[source] };
+    });
+  }
+  
+  savePlan(); saveTrackers();
+  closeModal('copyModal');
+  render();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PRINT & SHARE
+// ═══════════════════════════════════════════════════════════
+function generatePrintHTML() {
+  let html = `
+    <div class="print-header">
+      <h1>🥗 Weekly Meal Plan</h1>
+      <p>7000 kJ · Protein 20% · Carbs 50% · Fat 30% · Fat: 3 portions/day · Sugar: 4 tsp/day</p>
+    </div>
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th style="width:60px">Day</th>`;
+  
+  MEALS.forEach(meal => {
+    const time = mealTimes[meal.id] || meal.defaultTime;
+    html += `<th>${meal.icon} ${meal.name}<br><small>${time}</small></th>`;
+  });
+  
+  html += `</tr></thead><tbody>`;
+  
+  DAYS.forEach(day => {
+    html += `<tr><td class="day-cell">${day}</td>`;
+    
+    MEALS.forEach(meal => {
+      const portions = PORTIONS[meal.id];
+      let items = [];
+      
+      FOOD_GROUPS.forEach(fg => {
+        if (portions[fg.id] <= 0) return;
+        const storedVal = plan[day][meal.id][fg.id]?.trim();
+        if (!storedVal) return;
+        
+        const opts = OPTIONS[fg.id] || [];
+        const item = opts.find(it => it.id === storedVal);
+        const mult = portions[fg.id];
+        
+        if (item) {
+          items.push(`${fg.icon} ${item.name} (${scaleAmount(item, mult)})`);
+        } else {
+          items.push(`${fg.icon} ${storedVal}`);
+        }
+      });
+      
+      html += `<td class="meal-cell">`;
+      if (items.length > 0) {
+        html += items.join('<br>');
+      } else {
+        html += '<span style="color:#ccc">—</span>';
+      }
+      html += `</td>`;
+    });
+    
+    html += `</tr>`;
+  });
+  
+  html += `</tbody></table>`;
+  
+  return html;
+}
+
+function printPlan() {
+  document.getElementById('printView').innerHTML = generatePrintHTML();
+  setTimeout(() => window.print(), 100);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODALS
+// ═══════════════════════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+plan = loadPlan();
+trackers = loadTrackers();
+mealTimes = loadMealTimes();
+openMeals[MEALS[0].id] = true;
+render();
+</script>
+</body>
+</html>
